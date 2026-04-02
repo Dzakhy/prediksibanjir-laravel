@@ -26,11 +26,11 @@
       <div class="col-lg-4 col-12">
         <div class="small-box bg-info">
           <div class="inner">
-            <h3>{{ $dataJumlahPosyandu[0]->jumlah }}</h3>
-            <p>Total Posyandu</p>
+            <h3>{{ $totalPetani }}</h3>
+            <p>Total Petani</p>
           </div>
           <div class="icon">
-            <i class="ion ion-home"></i>
+            <i class="ion ion-person"></i>
           </div>
         </div>
       </div>
@@ -38,11 +38,11 @@
       <div class="col-lg-4 col-6">
         <div class="small-box bg-success">
           <div class="inner">
-            <h3>{{ $dataJumlahBalita[0]->jumlah }}</h3>
-            <p>Total Balita</p>
+            <h3>{{ $totalLahan }}</h3>
+            <p>Total Dampak Lahan</p>
           </div>
           <div class="icon">
-            <i class="ion ion-person"></i>
+          <i class="fa-sharp fa-solid fa-tractor"></i>
           </div>
         </div>
       </div>
@@ -50,56 +50,55 @@
       <div class="col-lg-4 col-6">
         <div class="small-box bg-danger">
           <div class="inner">
-            <h3>{{ $dataJumlahBalitaStuntingPerBulanIni->total_balita }}</h3>
-            <p>Total Balita Stunting</p>
+          <h3>{{ $totalLaporan }}</h3>
+            <p>Total Laporan</p>
           </div>
           <div class="icon">
-            <i class="ion ion-person"></i>
+          <i class="far fa-solid fa-clipboard-list"></i>
           </div>
         </div>
       </div>
-    
-      {{-- <div class="col-lg-3 col-6">
-        <div class="small-box bg-danger">
-          <div class="inner">
-            <h3>65</h3>
-            <p>Unique Visitors</p>
-          </div>
-          <div class="icon">
-            <i class="ion ion-pie-graph"></i>
-          </div>
-        </div>
-      </div> --}}
     </div>
     <div class="row">
-      <div class="col-lg-6">
+      <div class="col-lg-4">
         <div class="card">
           <div class="card-header border-0">
             <div class="d-flex justify-content-between">
-              <h3 class="card-title">Grafik Jumlah Pemeriksaan Perbulan (12 bulan terakhir)</h3>
-              <a href="{{ route('kader.list_pemeriksaan_balita') }}">Lihat data</a>
+              <h3 class="card-title">Jumlah Distribusi Gangguan</h3>
+              <a href="{{ route('admin.list_riwayat_prediksi') }}">Lihat data</a>
             </div>
           </div>
           <div class="card-body">
-      
             <div class="position-relative mb-4">
-              <canvas id="pemeriksaanBalitaChart" height="300"></canvas>
+              <canvas id="pieGangguanChart" height="300"></canvas>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-lg-6">
+      <div class="col-lg-4">
         <div class="card">
           <div class="card-header border-0">
             <div class="d-flex justify-content-between">
-              <h3 class="card-title">Grafik Balita (Berdasarkan jenis kelamin)</h3>
-              <a href="{{ route('kader.list_balita') }}">Lihat data</a>
+              <h3 class="card-title">Jumlah Lahan Terdampak</h3>
+              <a href="{{ route('admin.list_riwayat_prediksi') }}">Lihat data</a>
             </div>
           </div>
           <div class="card-body">
-            <div class="position-relative mb-4">
-              <canvas id="grafikBalitaJk" height="100"></canvas>
+            <canvas id="chartLahanTerdampak" height="300"></canvas>
+          </div>
+          </div>
+        </div>
+        <div class="col-lg-4">
+        <div class="card">
+          <div class="card-header border-0">
+            <div class="d-flex justify-content-between">
+              <h3 class="card-title">Jumlah Laporan Per Bulan</h3>
+              <a href="{{ route('admin.list_riwayat_prediksi') }}">Lihat data</a>
             </div>
+          </div>
+          <div class="card-body">
+            <canvas id="laporanPerBulanChart" height="300"></canvas>
+          </div>
           </div>
         </div>
       </div>
@@ -113,90 +112,145 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-  const labels = [
-    @foreach ($dataPemeriksaanBalita as $d)
-      @php
-        $date = date_create("$d->created_at");
-        $date = date_format($date,"F");
-      @endphp
-      '{{ $date }}',
+  // Pie Chart Gangguan
+  const pieGangguanData = {
+    labels: ['Banjir', 'Kekeringan', 'Penyakit', 'Hama'],
+    datasets: [{
+      label: 'Jumlah',
+      data: [
+        {{ $jumlahBanjir }},
+        {{ $jumlahKekeringan }},
+        {{ $jumlahPenyakit }},
+        {{ $jumlahHama }}
+      ],
+      backgroundColor: [
+        'rgba(220,53,69,0.8)',
+        'rgba(255,193,7,0.8)',
+        'rgba(0,123,255,0.8)',
+        'rgba(108,117,125,0.8)'
+      ],
+      borderColor: [
+        'rgba(220,53,69,1)',
+        'rgba(255,193,7,1)',
+        'rgba(0,123,255,1)',
+        'rgba(108,117,125,1)'
+      ],
+      borderWidth: 1
+    }]
+  };
+
+  const pieGangguanConfig = {
+    type: 'pie',
+    data: pieGangguanData,
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom' },
+        title: {
+          display: true,
+          text: 'Distribusi Gangguan Tanaman'
+        }
+      }
+    }
+  };
+
+  new Chart(document.getElementById('pieGangguanChart'), pieGangguanConfig);
+
+
+  // Bar Chart Laporan Per Bulan
+  const laporanPerBulanLabels = [
+    @foreach ($laporanPerBulan as $bulan => $jumlah)
+      '{{ $bulan }}',
     @endforeach
   ];
 
-  const dataPemeriksaanBulanan = {
-    labels: labels,
-    datasets: [
-      {
-      label: 'Balita',
-      backgroundColor: 'rgb(40, 167, 69)',
-      borderColor: 'rgb(40, 167, 69)',
+  const laporanPerBulanData = {
+    labels: laporanPerBulanLabels,
+    datasets: [{
+      label: 'Jumlah Laporan',
+      backgroundColor: 'rgba(40, 167, 69, 0.7)',
+      borderColor: 'rgba(40, 167, 69, 1)',
       data: [
-        @foreach ($dataPemeriksaanBalita as $d)
-          {{ $d->jumlah }},
+        @foreach ($laporanPerBulan as $bulan => $jumlah)
+          {{ $jumlah }},
         @endforeach
-        ],
-      }
-    ]
+      ]
+    }]
   };
 
-  // const config = {
-  //   type: 'bar',
-  //   data: data,
-  //   options: {}
-  // };
-  const configPemeriksaanBulanan = {
+  const laporanPerBulanConfig = {
     type: 'bar',
-    data: dataPemeriksaanBulanan,
+    data: laporanPerBulanData,
     options: {
       responsive: true,
-      plugins: {
-        legend: {
-          position: 'top',
-        },
-        title: {
-          display: true,
-          text: 'Grafik Jumlah Pemeriksaan Perbulan'
+      scales: {
+      y: {
+        beginAtZero: true,
+        ticks: {
+          stepSize: 1,
+          callback: function(value) {
+            return Number.isInteger(value) ? value : null;
+          }
         }
       }
-    },
-  };
-
-  const myChart = new Chart(
-    document.getElementById('pemeriksaanBalitaChart'),
-    configPemeriksaanBulanan
-  );
-
-  const dataGrafikBalitaJk = {
-    labels: ['Laki-laki', 'Perempuan'],
-    datasets: [
-      {
-        label: 'Balita',
-        data: [{{ $dataJumlahBalitaLaki[0]->jumlah }}, {{ $dataJumlahBalitaPerempuan[0]->jumlah }}],
-        backgroundColor: ['rgb(40, 167, 69)', 'rgb(255, 193, 7)'],
+      },
+      plugins: {
+        title: {
+          display: true,
+          text: 'Jumlah Laporan Petani per Bulan'
+        }
       }
-    ]
+    }
+  };
+  
+  new Chart(document.getElementById('laporanPerBulanChart'), laporanPerBulanConfig);
+  
+  //bar lahan
+  const ctxLahan = document.getElementById('chartLahanTerdampak').getContext('2d');
+
+  const dataLahanTerdampak = {
+    labels: [
+      @foreach($lahanTerdampak as $lahan => $jumlah)
+        '{{ $lahan }}',
+      @endforeach
+    ],
+    datasets: [{
+      label: 'Jumlah Laporan',
+      data: [
+        @foreach($lahanTerdampak as $lahan => $jumlah)
+          {{ $jumlah }},
+        @endforeach
+      ],
+      backgroundColor: 'rgba(0, 123, 255, 0.7)',
+      borderColor: 'rgba(0, 123, 255, 1)',
+      borderWidth: 1
+    }]
   };
 
-  const configGrafikBalitaJk = {
-    type: 'pie',
-    data: dataGrafikBalitaJk,
+  const configLahanTerdampak = {
+    type: 'bar',
+    data: dataLahanTerdampak,
     options: {
       responsive: true,
+      scales: {
+        y: {
+          beginAtZero: true
+        }
+      },
       plugins: {
-        legend: {
-          position: 'top',
-        },
         title: {
           display: true,
-          text: 'Grafik Balita (Berdasarkan kelamin)'
+          text: 'Jumlah Gangguan per Lokasi Lahan'
+        },
+        legend: {
+          display: false
         }
       }
-    },
+    }
   };
 
-  const grafikBalitaJk = new Chart(
-    document.getElementById('grafikBalitaJk'),
-    configGrafikBalitaJk
-  );
+  new Chart(ctxLahan, configLahanTerdampak);
 </script>
 @endsection
+
+

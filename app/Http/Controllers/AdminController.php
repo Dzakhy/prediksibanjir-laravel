@@ -4,6 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Artikel;
 use App\Models\Balita;
+use App\Models\Petani;
+use App\Models\Gejala;
+use App\Models\Aturan;
+use App\Models\Klasifikasi;
+use App\Models\RiwayatPrediksi;
 use App\Models\Galeri;
 use App\Models\IbuHamil;
 use App\Models\Posyandu;
@@ -27,61 +32,40 @@ class AdminController extends Controller
      * @return view
      */
     public function dashboard()
-    {
-        // dd(Carbon::now()->subYear(1));
-        $dataPemeriksaanBalita = DB::table('pemeriksaan_balita')
-                ->select('id_pemeriksaan_balita', 'created_at', DB::raw('YEAR(created_at) as tahun, month(created_at) as bulan, count(created_at) as jumlah'))
-                ->groupBy(DB::raw('month(created_at)'))
-                ->where([
-                    ['is_deleted', 0],
-                    ['created_at', '>', Carbon::now()->subYear()]
-                ])->orderBy('created_at', 'asc')
-                ->get();
+        {
+            $totalPetani = Petani::count();
+            $totalLahan = RiwayatPrediksi::distinct('lokasi_lahan')->count('lokasi_lahan');
+            $totalLaporan = RiwayatPrediksi::count();
 
-        $dataJumlahBalitaLaki = DB::table('balita')
-                ->select(DB::raw('count(id_balita) as jumlah'))
-                ->where([
-                    ['is_deleted', 0],
-                    ['jenis_kelamin', 'Laki-laki'],
-                ])->get();
-        $dataJumlahBalitaPerempuan = DB::table('balita')
-                ->select(DB::raw('count(id_balita) as jumlah'))
-                ->where([
-                    ['is_deleted', 0],
-                    ['jenis_kelamin', 'Perempuan'],
-                ])->get();
+            $jumlahBanjir = RiwayatPrediksi::where('hasil_nama', 'Banjir')->count();
+            $jumlahKekeringan = RiwayatPrediksi::where('hasil_nama', 'Kekeringan')->count();
+            $jumlahPenyakit = RiwayatPrediksi::where('hasil_nama', 'Penyakit')->count();
+            $jumlahHama = RiwayatPrediksi::where('hasil_nama', 'Hama')->count();
 
-        $dataJumlahPosyandu = DB::table('posyandu')
-                ->select(DB::raw('count(id_posyandu) as jumlah'))
-                ->where('is_deleted', 0)
-                ->get();
-        $dataJumlahBalita = DB::table('balita')
-                ->select(DB::raw('count(id_balita) as jumlah'))
-                ->where('is_deleted', 0)
-                ->get();
+             // Laporan per bulan (12 bulan terakhir)
+             $laporanPerBulan = RiwayatPrediksi::selectRaw("DATE_FORMAT(tanggal_prediksi, '%M') as bulan, COUNT(*) as jumlah")
+             ->whereYear('tanggal_prediksi', now()->year)
+             ->groupByRaw("MONTH(tanggal_prediksi)")
+             ->orderByRaw("MONTH(tanggal_prediksi)")
+             ->pluck('jumlah', 'bulan');
 
-        $dataJumlahBalitaStuntingPerBulanIni = DB::table(DB::raw("
-                    (SELECT id_balita, status_stunting
-                    FROM pemeriksaan_balita
-                    WHERE status_stunting IN ('severely stunted', 'stunted')
-                    AND created_at BETWEEN CURRENT_DATE - INTERVAL 1 MONTH AND CURRENT_DATE)
-                    AS filtered_data
-                "))
-                ->select(DB::raw('COUNT(DISTINCT id_balita) AS total_balita'))
-                ->first();
+            // Hitung berapa banyak laporan pada masing-masing lokasi lahan
+            $lahanTerdampak = RiwayatPrediksi::select('lokasi_lahan', DB::raw('COUNT(*) as jumlah'))
+            ->groupBy('lokasi_lahan')
+            ->pluck('jumlah', 'lokasi_lahan');
 
-        // dd($dataJumlahBalitaStuntingPerBulanIni);
-        return view('admin.dashboard', compact(
-            'dataPemeriksaanBalita', 
-
-            'dataJumlahBalitaLaki', 
-            'dataJumlahBalitaPerempuan', 
-            
-            'dataJumlahPosyandu',
-            'dataJumlahBalita',
-            'dataJumlahBalitaStuntingPerBulanIni'
-        ));
-    }
+            return view('admin.dashboard', compact(
+                'totalPetani',
+                'totalLahan',
+                'totalLaporan',
+                'jumlahBanjir',
+                'jumlahKekeringan',
+                'jumlahPenyakit',
+                'jumlahHama',
+                'laporanPerBulan',
+                'lahanTerdampak'
+            ));
+        }
 
 
     /**
@@ -250,6 +234,309 @@ class AdminController extends Controller
 
         return view('admin.tambah-balita', compact('posyandu'));
     }
+
+    // ----   SKRIPSI ---- //
+    /**
+     * Menampilkan daftar data Petani
+     * 
+     * @return void
+     */
+    public function list_petani()
+        {
+            $data = Petani::where('is_deleted', 0)->get();
+
+            $empty = count($data);
+
+            return view('admin.list-petani', compact(['data', 'empty']));
+        }
+
+        public function tambah_petani()
+        {
+
+            return view('admin.tambah-petani');
+        }
+
+        public function tambah_petani_act(Request $req)
+        {
+            $req->validate([
+                'nama' => 'required',
+                'nik' => 'required|digits:16|numeric|unique:petani,nik',
+                'no_wa' => 'required|regex:/^628[0-9]{8,11}$/',
+                'lokasi_lahan' => 'required',
+            ], [
+                'nama.required' => 'Kolom nama wajib diisi.',
+                'nik.required' => 'Kolom NIK wajib diisi.',
+                'nik.digits' => 'Jumlah digit NIK tidak valid.',
+                'nik.numeric' => 'Kolom NIK harus angka.',
+                'nik.unique' => 'NIK sudah digunakan.',
+                'no_wa.required' => 'No WhatsApp wajib diisi.',
+                'no_wa.regex' => 'Format nomor WhatsApp tidak valid.',
+                'lokasi_lahan.exists' => 'Lahan tidak ditemukan.',
+            ]);
+
+            DB::transaction(function () use ($req) {
+                $petani = new \App\Models\Petani();
+                $petani->nama = $req->nama;
+                $petani->nik = $req->nik;
+                $petani->no_wa = $req->no_wa;
+                $petani->lokasi_lahan = $req->lokasi_lahan;
+                $petani->save();
+            });
+
+            return redirect()->route('admin.list_petani')->with('sukses', 'Data petani berhasil ditambahkan.');
+        }
+
+        public function update_petani($id)
+            {
+                $data = Petani::findOrFail($id);
+                return view('admin.update-petani', compact('data'));
+            }
+
+        public function update_petani_act(Request $req, $id)
+        {
+            $req->validate([
+                'nama' => 'required',
+                'nik' => [
+                    'required',
+                    'digits:16',
+                    'numeric',
+                    Rule::unique('petani', 'nik')->ignore($id, 'id_petani'),
+                ],
+                'no_wa' => 'required|regex:/^628[0-9]{8,11}$/',
+                'lokasi_lahan' => 'required',
+            ], [
+                'nama.required' => 'Kolom nama wajib diisi.',
+                'nik.required' => 'Kolom NIK wajib diisi.',
+                'nik.digits' => 'Jumlah digit NIK tidak valid.',
+                'nik.numeric' => 'Kolom NIK harus angka.',
+                'nik.unique' => 'NIK sudah digunakan oleh petani lain.',
+                'no_wa.required' => 'No WhatsApp wajib diisi.',
+                'no_wa.regex' => 'Format nomor WhatsApp tidak valid.',
+                'lokasi_lahan.exists' => 'Lahan tidak ditemukan.',
+            ]);
+        
+            DB::transaction(function () use ($req, $id) {
+                $petani = \App\Models\Petani::findOrFail($id);
+                $petani->nama = $req->nama;
+                $petani->nik = $req->nik;
+                $petani->no_wa = $req->no_wa;
+                $petani->lokasi_lahan = $req->lokasi_lahan;
+                $petani->update();
+            });
+        
+            return redirect()->route('admin.list_petani')->with('sukses', 'Data petani berhasil diperbarui.');
+        }
+
+        public function delete_petani($id)
+        {
+            DB::transaction(function () use ($id) {
+                $petani = \App\Models\Petani::findOrFail($id);
+                $petani->delete();
+                $petani->update();
+            });
+
+            return redirect()->route('admin.list_petani')->with('sukses', 'Data petani berhasil dihapus.');
+        }
+
+        public function list_gejala()
+            {
+                $data = Gejala::where('is_deleted', 0)->get();
+                return view('admin.list-gejala', compact('data'));
+            }
+
+        public function tambah_gejala()
+        {
+            return view('admin.tambah-gejala');
+        }
+
+        public function tambah_gejala_act(Request $req)
+        {
+            $req->validate([
+                'kode' => 'required|string|max:10|unique:gejala,kode',
+                'kondisi' => 'required|string|max:100',
+                'kategori' => 'required|string|max:100',
+            ]);
+
+            Gejala::create([
+                'kode' => $req->kode,
+                'kondisi' => $req->kondisi,
+                'kategori' => $req->kategori,
+            ]);
+
+            return redirect()->route('admin.list_gejala')->with('sukses', 'Data gejala berhasil ditambahkan.');
+        }
+
+        public function update_gejala($id)
+        {
+            $data = Gejala::findOrFail($id);
+            return view('admin.update-gejala', compact('data'));
+        }
+
+        public function update_gejala_act(Request $req, $id)
+        {
+            $req->validate([
+                'kode' => 'required|string|max:10|unique:gejala,kode,' . $id . ',id_gejala',
+                'kondisi' => 'required|string|max:100',
+                'kategori' => 'required|string|max:100',
+            ]);
+        
+            $gejala = Gejala::findOrFail($id);
+            $gejala->update([
+                'kode' => $req->kode,
+                'kondisi' => $req->kondisi,
+                'kategori' => $req->kategori,
+            ]);
+ 
+            return redirect()->route('admin.list_gejala')->with('sukses', 'Data gejala berhasil diperbarui.');
+        }        
+
+        public function delete_gejala($id)
+        {
+            $gejala = Gejala::findOrFail($id);
+            $gejala->delete();
+
+            return redirect()->route('admin.list_gejala')->with('sukses', 'Data gejala berhasil dihapus.');
+        }
+
+        // Menampilkan list aturan
+        public function list_aturan()
+        {
+            $aturan = Aturan::with('gejalas')->get();
+            return view('admin.list-aturan', compact('aturan'));
+        }
+
+       // Menampilkan form tambah aturan
+        public function tambah_aturan()
+        {
+            $gejalaList = Gejala::all();
+            $klasifikasiList = Klasifikasi::all(); // ambil data klasifikasi
+        
+            return view('admin.tambah-aturan', compact('gejalaList', 'klasifikasiList'));
+        }
+
+        // Proses simpan aturan baru
+        public function tambah_aturan_act(Request $req)
+        {
+            $req->validate([
+                'nama_klasifikasi' => 'required|string|max:255',
+                // Jangan validasi gejala_ids kalau tidak wajib semua dipilih
+            ]);
+        
+            // Simpan aturan ke tabel aturan
+            $aturan = Aturan::create([
+                'nama_klasifikasi' => $req->nama_klasifikasi,
+                // 'gejala_digunakan' => null,
+                // 'status' => null,
+            ]);
+        
+            // Simpan relasi ke tabel aturan_gejala (hanya yang terisi)
+            if ($req->gejala_ids) {
+                foreach ($req->gejala_ids as $id_gejala) {
+                    if ($id_gejala) {
+                        DB::table('aturan_gejala')->insert([
+                            'aturan_id' => $aturan->id_aturan,
+                            'gejala_id' => $id_gejala,
+                            'created_at' => now(),
+                            'updated_at' => now(),
+                        ]);
+                    }
+                }
+            }
+        
+            return redirect()->route('admin.list_aturan')->with('sukses', 'Aturan berhasil ditambahkan.');
+        }                
+
+        // Tampilkan form update
+        public function update_aturan($id)
+        {
+            $aturan = Aturan::with('gejalas')->findOrFail($id);
+            $gejalaList = Gejala::where('is_deleted', 0)->get();
+            $aturanGejalaIds = $aturan->gejalas->pluck('id_gejala')->toArray();
+            $klasifikasiList = Klasifikasi::all(); // Tambahkan baris ini untuk ambil semua klasifikasi
+
+            return view('admin.update-aturan', compact('aturan', 'gejalaList', 'aturanGejalaIds', 'klasifikasiList'));
+        }
+
+        // Simpan perubahan update
+        public function update_aturan_act(Request $request, $id)
+        {
+            $request->validate([
+                'nama_klasifikasi' => 'required|string|max:255',
+                // Tidak perlu validasi jika boleh kosong
+                // 'gejala_ids' => 'required|array|min:1',
+                'gejala_ids.*' => 'nullable|exists:gejala,id_gejala',
+            ]);
+        
+            $aturan = Aturan::findOrFail($id);
+            $aturan->update([
+                'nama_klasifikasi' => $request->nama_klasifikasi,
+            ]);
+        
+            // Filter input gejala hanya yang tidak kosong/null
+            $filteredGejala = collect($request->gejala_ids)->filter()->toArray();
+        
+            // Sinkronisasi relasi gejala, walaupun kosong juga tetap jalan
+            $aturan->gejalas()->sync($filteredGejala);
+        
+            return redirect()->route('admin.list_aturan')->with('sukses', 'Aturan berhasil diperbarui.');
+        }        
+
+        // Hapus aturan
+        public function delete_aturan($id)
+        {
+            $aturan = Aturan::findOrFail($id);
+            $aturan->delete();
+
+            return redirect()->route('admin.list_aturan')->with('sukses', 'Aturan berhasil dihapus.');
+        }
+
+        
+        // Menampilkan list klasifikasi
+        public function list_klasifikasi()
+        {
+            $data = Klasifikasi::all();
+            return view('admin.list-klasifikasi', compact('data'));
+        }
+
+        // Tampilkan form tambah klasifikasi
+        public function tambah_klasifikasi()
+        {
+            return view('admin.tambah-klasifikasi');
+        }
+
+        // Proses simpan
+        public function tambah_klasifikasi_act(Request $req)
+        {
+            $req->validate([
+                'id_klasifikasi' => 'required|string|unique:klasifikasi,id_klasifikasi',
+                'nama_klasifikasi' => 'required|string|max:255',
+                'deskripsi' => 'nullable|string',
+            ]);
+
+            Klasifikasi::create($req->all());
+
+            return redirect()->route('admin.list_klasifikasi')->with('sukses', 'Data klasifikasi berhasil ditambahkan.');
+        }
+
+        // Hapus klasifikasi
+        public function delete_klasifikasi($id)
+        {
+            Klasifikasi::findOrFail($id)->delete();
+            return redirect()->route('admin.list_klasifikasi')->with('sukses', 'Data berhasil dihapus.');
+        }
+        // RIWAYAT PREDIKSI
+        public function list_riwayat_prediksi()
+            {
+                $riwayat = RiwayatPrediksi::with(['petani', 'klasifikasi'])->get();
+                return view('admin.riwayat_prediksi', compact('riwayat'));
+            }
+
+            public function delete_riwayat_prediksi($id)
+            {
+                RiwayatPrediksi::where('id', $id)->delete();
+                return redirect()->route('admin.list_riwayat_prediksi')->with('sukses', 'Riwayat berhasil dihapus');
+            }
+        // ----   SKRIPSI ---- //
 
     /**
       * Menyimpan data balita ke database

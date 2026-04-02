@@ -182,15 +182,24 @@
 </style>
 @endsection
   <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3 bg-white" data-navbar-on-scroll="data-navbar-on-scroll">
-    <div class="container"><a class="navbar-brand d-flex align-items-center fw-bold fs-2" href="{{url('/')}}"><img class="d-inline-block me-3" src="{{ asset('asset/img/LogoEposyandu3.png') }}" alt="E-Posyandu" style="height: 41px;"/>E-Posyandu</a>
+    <div class="container">
+      <a class="navbar-brand d-flex flex-column align-items-start fw-bold fs-2" href="{{ url('/') }}">
+            <div class="d-flex align-items-center">
+            <img class="d-inline-block me-3" src="{{ asset('asset/img/logokudus.png') }}" alt="" style="height: 41px;" />
+            <div style="line-height: 1; margin-top: -2px;">
+              <div style="margin-bottom: 0;">Prediksi Hama dan Bencana</div>
+              <small style="font-size: 14px; color: #6c757d;">Desa Ngemplak Undaan Kudus</small>
+            </div>
+            </div>
+        </a>
       <button class="navbar-toggler collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
       <div class="collapse navbar-collapse border-top border-lg-0 mt-4 mt-lg-0" id="navbarSupportedContent">
         <ul class="navbar-nav ms-auto pt-2 pt-lg-0">
           <li class="nav-item"><a class="nav-link" aria-current="page" href="{{ route('index') }}">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#tentang">Tentang Posyandu</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('infografik_balita') }}">Info Grafik</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#tka">Tumbuh Kembang Anak</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ route('article') }}">Artikel</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#tentang">Tentang Prediksi</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ route('infografik_petani') }}">Info Grafik</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#tka">Gejala Tanamanan</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#artikel">Cek Prediksi</a></li>
           <li class="nav-item"><a class="nav-link" href="{{ route('index') }}#galeri">Galeri</a></li>
         @guest
           <li class="nav-item"><a class="nav-link fw-bold active" href="{{route('login')}}">Masuk</a></li>

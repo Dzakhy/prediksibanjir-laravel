@@ -40,10 +40,10 @@
               <label for="nik">NIK</label>
               <h4>{{ $data->nik }}</h4>
             </div>
-            <div class="form-group">
+            <!-- <div class="form-group">
               <label for="no_kk">No Kartu Keluarga</label>
               <h4>{{ $data->no_kk }}</h4>
-            </div>
+            </div> -->
             <div class="form-group">
               <label for="nama">Nama</label>
               <input
@@ -83,7 +83,7 @@
                   >{{ $data->alamat }}</textarea>
                   @error('alamat') <label class="text-danger">{{ $message }}</label> @enderror
             </div>
-            <div class="form-group">
+            <!-- <div class="form-group">
               <label for="exampleSelectRounded0">Jenis Kelamin</label>
               <select 
                 name="jenis_kelamin" 
@@ -94,7 +94,7 @@
                 <option value="Perempuan" @if ($data->jenis_kelamin == "Perempuan" ) selected @endif>Perempuan</option>
               </select>
               @error('jenis_kelamin') <label class="text-danger">{{ $message }}</label> @enderror
-            </div>
+            </div> -->
           </div>
           <div class="card-footer">
             <button type="submit" class="btn btn-primary">Submit</button>

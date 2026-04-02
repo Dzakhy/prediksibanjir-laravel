@@ -22,9 +22,13 @@ use App\Http\Controllers\HomeController;
 Route::get('/', [FrontController::class, 'index'])->name('index');
 Route::get('/infografik', [FrontController::class, 'infografik'])->name('infografik');
 Route::get('/infografik/balita', [FrontController::class, 'infografik_balita'])->name('infografik_balita');
+Route::get('/grafik_petani', [FrontController::class, 'grafik_petani'])->name('grafik_petani');
+Route::get('/infografik/petani', [FrontController::class, 'infografik_petani'])->name('infografik_petani');
 Route::get('/artikel', [FrontController::class, 'article'])->name('article');
 Route::get('/artikel/{slug}', [FrontController::class, 'article_detail'])->name('article-detail');
 // Route::get('/test', [FrontController::class, 'test'])->name('test');
+Route::get('/prediksi', [FrontController::class, 'formPrediksi'])->name('formPrediksi');
+Route::post('/prediksi', [FrontController::class, 'submitPrediksi'])->name('submitPrediksi');
 
 Auth::routes(['register' => false]);
 
@@ -89,7 +93,7 @@ Route::prefix('admin')->controller(AdminController::class)->middleware(['isAdmin
     Route::get('/posyandu/update/{id}', 'update_posyandu')->name('update_posyandu');
     Route::post('/posyandu/update/{id}', 'update_posyandu_act')->name('update_posyandu_act');
     Route::post('/posyandu/delete/{id}', 'delete_posyandu')->name('delete_posyandu');
-
+    
     // balita
     Route::get('/balita', 'list_balita')->name('list_balita');
     Route::get('/balita/tambah', 'tambah_balita')->name('tambah_balita');
@@ -97,6 +101,52 @@ Route::prefix('admin')->controller(AdminController::class)->middleware(['isAdmin
     Route::get('/balita/update/{id}', 'update_balita')->name('update_balita');
     Route::post('/balita/update/{id}', 'update_balita_act')->name('update_balita_act');
     Route::post('/balita/delete/{id}', 'delete_balita')->name('delete_balita');
+
+    // ----- SKRIPSI ---- //
+    // petani
+    Route::get('/petani', 'list_petani')->name('list_petani');
+    Route::get('/petani/tambah', 'tambah_petani')->name('tambah_petani');
+    Route::post('/petani/tambah', 'tambah_petani_act')->name('tambah_petani_act');
+    Route::get('/petani/update/{id}', 'update_petani')->name('update_petani');
+    Route::post('/petani/update/{id}', 'update_petani_act')->name('update_petani_act');
+    Route::post('/petani/delete/{id}', 'delete_petani')->name('delete_petani');
+    
+    // gejala
+    Route::get('/gejala', 'list_gejala')->name('list_gejala');
+    Route::get('/gejala/tambah', 'tambah_gejala')->name('tambah_gejala');
+    Route::post('/gejala/tambah', 'tambah_gejala_act')->name('tambah_gejala_act');
+    Route::get('/gejala/update/{id}', 'update_gejala')->name('update_gejala');
+    Route::post('/gejala/update/{id}', 'update_gejala_act')->name('update_gejala_act');
+    Route::post('/gejala/delete/{id}', 'delete_gejala')->name('delete_gejala');
+    
+    // aturan
+    Route::get('/aturan', 'list_aturan')->name('list_aturan');
+    Route::get('/aturan/tambah', 'tambah_aturan')->name('tambah_aturan');
+    Route::post('/aturan/tambah', 'tambah_aturan_act')->name('tambah_aturan_act');
+    Route::get('/aturan/update/{id}', 'update_aturan')->name('update_aturan');
+    Route::post('/aturan/update/{id}', 'update_aturan_act')->name('update_aturan_act');
+    Route::post('/aturan/delete/{id}', 'delete_aturan')->name('delete_aturan');
+    
+    // klasifikasi
+    Route::get('/klasifikasi', 'list_klasifikasi')->name('list_klasifikasi');
+    Route::get('/klasifikasi/tambah', 'tambah_klasifikasi')->name('tambah_klasifikasi');
+    Route::post('/klasifikasi/tambah', 'tambah_klasifikasi_act')->name('tambah_klasifikasi_act');
+    Route::get('/klasifikasi/update/{id}', 'update_klasifikasi')->name('update_klasifikasi');
+    Route::post('/klasifikasi/update/{id}', 'update_klasifikasi_act')->name('update_klasifikasi_act');
+    Route::post('/klasifikasi/delete/{id}', 'delete_klasifikasi')->name('delete_klasifikasi');
+
+    // // solusiklasifikasi
+    // Route::get('/solusiklasifikasi', 'list_solusiklasifikasi')->name('list_solusiklasifikasi');
+    // Route::get('/solusiklasifikasi/tambah', 'tambah_solusiklasifikasi')->name('tambah_solusiklasifikasi');
+    // Route::post('/solusiklasifikasi/tambah', 'tambah_solusiklasifikasi_act')->name('tambah_solusiklasifikasi_act');
+    // Route::get('/solusiklasifikasi/update/{id}', 'update_solusiklasifikasi')->name('update_solusiklasifikasi');
+    // Route::post('/solusiklasifikasi/update/{id}', 'update_solusiklasifikasi_act')->name('update_solusiklasifikasi_act');
+    // Route::post('/solusiklasifikasi/delete/{id}', 'delete_solusiklasifikasi')->name('delete_solusiklasifikasi');
+    
+    // riwayat prediksi
+    Route::get('/riwayat_prediksi', 'list_riwayat_prediksi')->name('list_riwayat_prediksi');
+    Route::post('/riwayat_prediksi/delete/{id}', 'delete_riwayat_prediksi')->name('delete_riwayat_prediksi');
+    // ---- SKRIPSI ---- //
     
     // akun
     Route::get('/akun', 'list_akun')->name('list_akun');

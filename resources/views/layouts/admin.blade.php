@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>@yield('title', 'E-Posyandu')</title>
+  <title>@yield('title', 'Prediksi Hama dan Bencana')</title>
 
   <!-- Google Font: Source Sans Pro -->
   <link prerender rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
@@ -14,8 +14,10 @@
   <!-- Theme style -->
   {{-- <link prerender rel="stylesheet" href="{{ asset('dist-adminlte/css/adminlte.min.css')}}"> --}}
   <link prerender rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/css/adminlte.min.css">
-  <link rel="icon" type="img/ico" href="{{ asset('asset/img/LogoEposyandu2.ico') }}">
-  <link rel="shortcut icon" href="{{ asset('asset/img/LogoEposyandu2.ico') }}">
+  <link rel="icon" type="img/ico" href="{{ asset('asset/img/logokudus.ico') }}">
+  <link rel="shortcut icon" href="{{ asset('asset/img/logokudus.ico') }}">
+  <link rel="stylesheet" href="{{ asset('plugins/toastr/toastr.min.css') }}">
+  
   @yield('css')
 </head>
 <body class="hold-transition sidebar-mini">
@@ -45,8 +47,8 @@
   <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
     <a href="/" class="brand-link">
-      <img src="{{ asset('asset/img/LogoEposyandu3.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
-      <span class="brand-text font-weight-light">E-Posyandu</span>
+      <img src="{{ asset('asset/img/logokudus.png') }}" alt="AdminLTE Logo" class="brand-image img-circle elevation-3" style="opacity: .8">
+      <span class="brand-text font-weight-light">Desa Ngemplak</span>
     </a>
 
     <!-- Sidebar -->
@@ -78,39 +80,47 @@
           </li>
   @if ($role == 4)
           <li class="nav-header">Admin Panel</li>
-          <li class="nav-item">
+          <!-- <li class="nav-item">
             <a href="{{ route('admin.list_pemeriksaan_balita') }}" class="nav-link @if (Request::is('admin/pemeriksaan_balita','admin/pemeriksaan_balita/*','kader/pemeriksaan_balita/*')) active @endif">
               <i class="nav-icon fa-solid fa-hospital-user"></i>
               <p>Pemeriksaan Balita</p>
             </a>
-          </li>
-          <li class="nav-item">
+          </li> -->
+          <!-- <li class="nav-item">
             <a href="{{ route('admin.list_akun') }}" class="nav-link @if (Request::is('admin/akun','admin/akun/*')) active @endif ">
               <i class="nav-icon fa-solid fa-user-tie"></i>
               <p>
                 Data Akun
               </p>
             </a>
-          </li>
+          </li> -->
           <li class="nav-item">
-            <a href="{{ route('admin.list_balita') }}" class="nav-link @if (Request::is('admin/balita','admin/balita/*')) active @endif">
-              <i class="nav-icon fa-solid fa-clipboard-user"></i>
-              <p>Data Balita</p>
+            <a href="{{ route('admin.list_petani') }}" class="nav-link @if (Request::is('admin/petani','admin/petani/*')) active @endif">
+              <i class="nav-icon fa-solid fa-child"></i>
+              <p>Data Petani</p>
             </a>
           </li>
           <li class="nav-item">
-            <a href="{{ route('admin.list_posyandu') }}" class="nav-link @if (Request::is('admin/posyandu','admin/posyandu/*')) active @endif ">
-              <i class="nav-icon fa-solid fa-hospital"></i>
+            <a href="{{ route('admin.list_gejala') }}" class="nav-link @if (Request::is('admin/gejala','admin/gejala/*')) active @endif ">
+              <i class="nav-icon fa-solid fa-sun-plant-wilt"></i>
               <p>
-                Data Posyandu
+                Data Gejala
               </p>
             </a>
           </li>
           <li class="nav-item">
-            <a href="{{ route('admin.list_artikel') }}" class="nav-link @if (Request::is('admin/artikel','admin/artikel/*')) active @endif ">
+            <a href="{{ route('admin.list_aturan') }}" class="nav-link @if (Request::is('admin/aturan','admin/aturan/*')) active @endif ">
+              <i class="nav-icon fa-solid fa-scale-balanced"></i>
+              <p>
+                Aturan
+              </p>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{{ route('admin.list_klasifikasi') }}" class="nav-link @if (Request::is('admin/klasifikasi','admin/klasifikasi/*')) active @endif ">
               <i class="nav-icon fa-solid fa-newspaper"></i>
               <p>
-                Artikel
+                Klasifikasi
               </p>
             </a>
           </li>
@@ -122,17 +132,24 @@
               </p>
             </a>
           </li>
-          <li class="nav-item">
+          <li class="nav-header">Riwayat Petani</li>
+            <li class="nav-item">
+              <a href="{{ route('admin.list_riwayat_prediksi') }}" class="nav-link @if (Request::is('user/balita','user/balita/*')) active @endif">
+                <i class="nav-icon far fa-solid fa-clipboard-list"></i>
+                <p>Laporan Petani</p>
+              </a>
+            </li>
+          <!-- <li class="nav-item">
             <a href="{{ route('admin.list_vaksin') }}" class="nav-link @if (Request::is('admin/vaksin','admin/vaksin/*')) active @endif ">
               <i class="nav-icon fa-solid fa-syringe"></i>
               <p>
                 Vaksin
               </p>
             </a>
-          </li>
+          </li> -->
   @endif
   @if ($role == 2 || $role == 4)
-        @if($role == 2)
+        <!-- @if($role == 2)
           <li class="nav-header">Data Pemeriksaan</li>
           <li class="nav-item">
             <a href="{{ route('kader.list_pemeriksaan_balita') }}" class="nav-link @if (Request::is('kader/pemeriksaan_balita','kader/pemeriksaan_balita/*')) active @endif">
@@ -140,9 +157,9 @@
               <p>Pemeriksaan Balita</p>
             </a>
           </li>
-        @endif
+        @endif -->
           @if ($role == 2)
-          <li class="nav-header">Data Peserta</li>
+          <li class="nav-header">Data Admin</li>
           <li class="nav-item">
             <a href="{{ route('kader.list_akun') }}" class="nav-link @if (Request::is('kader/akun','kader/akun/*')) active @endif ">
               <i class="nav-icon fa-solid fa-user-tie"></i>
@@ -154,21 +171,21 @@
           <li class="nav-item">
             <a href="{{ route('kader.list_balita') }}" class="nav-link @if (Request::is('kader/balita','kader/balita/*')) active @endif">
               <i class="nav-icon fa-solid fa-clipboard-user"></i>
-              <p>Data Balita</p>
+              <p>Data Petani</p>
             </a>
           </li>
           @endif
   @endif
-  @if ($role == 1 || $role == 2 || $role == 3 || $role == 4 )
-          <li class="nav-header">Riwayat pemeriksaan keluarga</li>
+  <!-- @if ($role == 1 || $role == 2 || $role == 3 || $role == 4 )
+          <li class="nav-header">Riwayat Petani</li>
             <li class="nav-item">
               <a href="{{ route('user.list_balita') }}" class="nav-link @if (Request::is('user/balita','user/balita/*')) active @endif">
-                <i class="nav-icon far fa-solid fa-child"></i>
-                <p>Balita</p>
+                <i class="nav-icon far fa-solid fa-clipboard-list"></i>
+                <p>Laporan Petani</p>
               </a>
             </li>
   @endif
-          
+           -->
           <li class="nav-item">
             <a class="nav-link text-warning" href="{{ route('logout') }}"
             onclick="event.preventDefault();
@@ -178,8 +195,9 @@
             </a>
 
             <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-                @csrf
-            </form>
+              @csrf
+          </form>
+
           </li>
         </ul>
       </nav>
@@ -199,7 +217,7 @@
     <div class="float-right d-none d-sm-block">
       <b>Version</b> 1.0.0
     </div>
-    <strong>Copyright &copy; 2024 INSTITUT TEKNOLOGI TELKOM PURWORKERTO.</strong> All rights reserved.
+    <strong>Copyright &copy; 2025 Zaki Maulana Iskhak 202153143.</strong> All rights reserved.
   </footer>
 
   <!-- Control Sidebar -->
@@ -221,6 +239,7 @@
 {{-- <script async src="{{ asset('dist-adminlte/js/adminlte.min.js')}}"></script> --}}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/admin-lte/3.2.0/js/adminlte.min.js"></script>
 <script src="{{ asset('js/app.js') }}" defer></script>
+<script src="{{ asset('plugins/toastr/toastr.min.js') }}"></script>
 @yield('js')
 
 </body>
